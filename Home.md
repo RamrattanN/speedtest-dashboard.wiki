@@ -1,45 +1,76 @@
-# Speedtest Dashboard Wiki
+# Speedtest Monitor Wiki
 
-Welcome to the **Speedtest Dashboard** documentation.  
+Speedtest Monitor records ping, download, and upload measurements and presents
+them in a local Streamlit dashboard.  Results stay on the computer in CSV files.
 
-This project continuously monitors internet performance (ping, download, upload) using **Ookla’s Speedtest CLI** (preferred) or **Python’s speedtest-cli** fallback.  
-Results are stored in CSV files (30-day rolling main file plus optional monthly archives) and displayed via a Streamlit dashboard.
+![Current Speedtest Monitor dashboard](https://raw.githubusercontent.com/RamrattanN/speedtest-dashboard/main/assets/dashboard_preview.png)
 
----
+## Current release
 
-## 🚀 Quick Start
-The easiest way to launch the system is from the project root:
+Version 1.0.0 is the current published production release.  Unsigned **macOS
+Intel**, **macOS Apple silicon**, and **Windows x64** installers are available
+from the stable latest-release page.  The applications include their own
+Python runtime and do not require the repository, VS Code, or a command line
+for everyday use.
 
-- **Batch (independent):**
-  ```bat
-  RunSpeedTest.bat
-  ```
-  Runs both collector and dashboard with a default interval of 120 seconds.
+Download the installers from the
+[latest Speedtest Monitor release](https://github.com/RamrattanN/speedtest-dashboard/releases/latest).
 
-- **PowerShell (preferred, configurable):**
-  ```powershell
-  .\RunSpeedTest.ps1 -Interval 120 -Port 8501
-  ```
-  Supports extra options like custom Python path, headless mode, and port selection.
+Version 1.1.0 is the current QA candidate on `main`.  It adds atomic one-shot
+measurements, upgrade-safe duplicate-instance protection, one-year rolling
+retention, measurement-history controls, improved chart behavior, and expanded
+engine and server configuration.  It will replace 1.0.0 on the release page only after
+hands-on production approval.  The Apple silicon package passes automated ARM64
+validation but still awaits testing on a physical Apple silicon Mac.
 
-Once launched, open: [http://localhost:8501](http://localhost:8501)
+Unless a page explicitly says otherwise, this wiki documents the version 1.1.0
+QA candidate currently on `main`.  Temporary QA artifacts are shared directly
+with testers and are not presented as production downloads.
 
----
+1. Install **Speedtest Monitor** in Applications on macOS or with the per-user
+   Windows installer.
+2. On macOS, follow **Read Me First - macOS Security.txt** if Gatekeeper blocks
+   the unsigned app or its optional approval helper.
+3. Open the application and keep its controller running.
+4. Install the official CLI directly from
+   [Ookla](https://www.speedtest.net/apps/cli), then confirm it under
+   **Connection Overview > Measurement engine**.
+5. Use **Open Dashboard** to return to the dashboard at any time.
+6. Use **Quit Monitor** to stop both collection and the dashboard safely.
 
-## 📚 Documentation
+The collector normally records a measurement every five minutes.  The open
+dashboard checks for new results every 60 seconds.  Select **Run speed test**
+to request a new measurement, or **Refresh dashboard** to reload results that
+have already been recorded.
 
-- [Getting Started](Getting-Started.md)  
-- [Configuration](Configuration.md)  
-- [Running the Dashboard](Running-the-Dashboard.md)  
-- [Customization](Customization.md)  
-- [Troubleshooting](Troubleshooting.md)  
-- [Roadmap](Roadmap.md)  
-- [Credits](Credits.md)  
+Each **Run speed test** request is consumed once by the existing collector.  It
+does not create another timer, service, or recurring schedule.
 
----
+Server selection is automatic by default on every computer.  If public-IP
+geolocation chooses a distant region, use **Test server selection** to save a
+preferred city or region.  The monitor calibrates several matching servers and
+retains automatic fallback without storing a street address.
 
-## 📝 Notes
-- Default colors: Upload `#8BDCCD`, Download `#1976D2`, Ping `#20B9D8`
-- Default timezone: America/Chicago (changeable via dropdown in dashboard)
-- Supports Light / Dark / Auto themes
-- Data retention: ~30 days in main CSV; rollover to monthly archives up to 12 months
+Source-based developer operation remains available through the macOS launcher
+or the installed `speedtest-dashboard` command.  The legacy PowerShell and
+Windows batch launchers have been retired.
+
+## Documentation
+
+- [Getting Started](Getting-Started.md)
+- [Configuration](Configuration.md)
+- [Measurement Engine](Measurement-Engine.md)
+- [Running the Dashboard](Running-the-Dashboard.md)
+- [Customization](Customization.md)
+- [Troubleshooting](Troubleshooting.md)
+- [Roadmap](Roadmap.md)
+- [Credits](Credits.md)
+
+## Defaults
+
+- Collection interval: five minutes
+- Display refresh: 60 seconds
+- Data folder: `~/SpeedtestDashboard` on macOS or
+  `%USERPROFILE%\SpeedtestDashboard` on Windows
+- Dashboard address: selected and opened by the controller
+- Measurement retention: rolling 365 days in the main CSV and monthly archives
